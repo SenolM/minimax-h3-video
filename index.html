@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Prompt Üretici V2</title>
+<title>Prompt Üretici V2.1</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VideoPrompt">
@@ -91,7 +91,7 @@ body::after{display:none}
 </head>
 <body>
 <main>
-<h1>Prompt Üretici <small>V2 · görsel · video · kuyruk</small></h1>
+<h1>Prompt Üretici <small>V2.1 · görsel · video · kuyruk</small></h1>
 <div class="tabs"><button class="tab on" id="t1">Üret</button><button class="tab" id="t2">Geçmiş (0)</button><button class="tab" id="t3">Ayarlar</button></div>
 
 <section id="v1">
@@ -177,7 +177,8 @@ body::after{display:none}
 <label for="mdl">Model adı</label>
 <input type="text" id="mdl" autocapitalize="off" spellcheck="false">
 <label for="vmdl">📷 Görsel analiz modeli (boş = ana model)</label>
-<input type="text" id="vmdl" autocapitalize="off" spellcheck="false" placeholder="örn. meta-llama/llama-4-scout-17b-16e-instruct">
+<input type="text" id="vmdl" autocapitalize="off" spellcheck="false" placeholder="Ana model kullanılacak">
+<div class="msg" id="visionModelNote" style="margin-top:6px">Görsel analizinde ana model kullanılır.</div>
 <button class="go" id="sv">Kaydet</button>
 <div class="msg" id="sm"></div>
 <div class="msg" id="help"></div>
@@ -746,12 +747,37 @@ function showErr(el,prefix,e,retry){
     el.appendChild(b);
   }
 }
+function delayWithAbort(ms,signal){
+  return new Promise(function(resolve,reject){
+    if(signal.aborted){reject(new Error("Durduruldu."));return}
+    var done=false,t=setTimeout(finish,ms);
+    function finish(){if(done)return;done=true;signal.removeEventListener("abort",abort);resolve()}
+    function abort(){if(done)return;done=true;clearTimeout(t);signal.removeEventListener("abort",abort);reject(new Error("Durduruldu."))}
+    signal.addEventListener("abort",abort,{once:true});
+  });
+}
 async function llm(prompt,img,vision){
   var ctl=new AbortController();ctls.push(ctl);busyN++;stopVis();
-  var to=setTimeout(function(){ctl._timeout=true;ctl.abort()},120000);
-  try{return await llm0(prompt,img,ctl.signal,vision)}
-  catch(e){if(ctl._timeout)throw new Error("Zaman aşımı (120 sn). Tekrar dene.");throw e}
-  finally{clearTimeout(to);busyN--;ctls.splice(ctls.indexOf(ctl),1);stopVis()}
+  var timeoutMs=vision?180000:120000;
+  var to=setTimeout(function(){ctl._timeout=true;ctl.abort()},timeoutMs);
+  try{
+    var attempt=0;
+    while(true){
+      try{return await llm0(prompt,img,ctl.signal,vision)}
+      catch(e){
+        var geminiVision=vision&&PROV[cfg.p]&&PROV[cfg.p].k==="gemini";
+        if(geminiVision&&e.httpStatus===503&&attempt<2&&!ctl.signal.aborted){
+          attempt++;
+          await delayWithAbort(attempt===1?1500:3500,ctl.signal);
+          continue;
+        }
+        if(geminiVision&&e.httpStatus===503)throw new Error("Gemini şu anda yoğun (HTTP 503). İki kez yeniden denendi ancak yanıt alınamadı. Birkaç dakika sonra tekrar dene.");
+        throw e;
+      }
+    }
+  }
+  catch(e){if(ctl._timeout)throw new Error("Görsel analiz zaman aşımına uğradı (180 sn). Daha küçük bir görselle veya daha sonra tekrar dene.");throw e}
+  finally{clearTimeout(to);busyN--;var ci=ctls.indexOf(ctl);if(ci>=0)ctls.splice(ci,1);stopVis()}
 }
 async function llm0(prompt,img,signal,vision){
   var p=PROV[cfg.p],key=cfg.keys[p.k],model=(vision&&cfg.vmodels&&cfg.vmodels[p.k])||cfg.models[p.k]||p.m,imgs=arrImg(img);
@@ -759,7 +785,12 @@ async function llm0(prompt,img,signal,vision){
   var url,opt;
   if(p.k==="gemini"){
     url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
-    opt={method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:(imgs.length?imgs.map(function(x){return{inline_data:{mime_type:x.m,data:x.d}}}):[]).concat([{text:prompt}])}]})};
+    var geminiBody={contents:[{role:"user",parts:(imgs.length?imgs.map(function(x){return{inline_data:{mime_type:x.m,data:x.d}}}):[]).concat([{text:prompt}])} ]};
+    // Visual description is a simple task: use low thinking for Gemini 3/4 to reduce latency.
+    if(vision&&/^gemini-(?:3\.|4-)/.test(model)){
+      geminiBody.generationConfig={thinkingConfig:{thinkingLevel:"LOW"}};
+    }
+    opt={method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(geminiBody)};
   }else if(p.k==="lmstudio"){
     url=((cfg.urls&&cfg.urls[p.k])||"http://localhost:1234/v1")+"/chat/completions";
     opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(key||"lm-studio")},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}],temperature:0.8})};
@@ -786,14 +817,18 @@ async function llm0(prompt,img,signal,vision){
     if(r.status===429)hm="Kota/limit aşıldı (429). Biraz bekleyip tekrar dene.";
     else if(r.status===401||r.status===403)hm="Anahtar geçersiz/yetkisiz ("+r.status+").";
     else if(r.status===404)hm="Model bulunamadı (404). Model adını kontrol et.";
-    throw new Error(hm+(m?": "+(typeof m==="string"?m:JSON.stringify(m)):""));
+    var apiErr=new Error(hm+(m?": "+(typeof m==="string"?m:JSON.stringify(m)):""));apiErr.httpStatus=r.status;throw apiErr;
   }
   var t="",cut=false;
   if(p.k==="gemini"){
-    var cd=j&&j.candidates&&j.candidates[0],ps=cd&&cd.content&&cd.content.parts||[];
+    var cd=j&&j.candidates&&j.candidates[0],ps=cd&&cd.content&&cd.content.parts||[],pf=j&&j.promptFeedback;
     t=ps.map(function(x){return x.text||""}).join("");
     cut=!!(cd&&cd.finishReason==="MAX_TOKENS");
-    if(cd&&cd.finishReason==="SAFETY")throw new Error("Cevap güvenlik filtresine takıldı.");
+    if(pf&&pf.blockReason)throw new Error("Gemini görsel isteğini engelledi: "+pf.blockReason+(pf.blockReasonMessage?" — "+pf.blockReasonMessage:""));
+    if(cd&&cd.finishReason==="SAFETY")throw new Error("Gemini yanıtı güvenlik filtresine takıldı (SAFETY).");
+    if(cd&&cd.finishReason&&["STOP","MAX_TOKENS"].indexOf(cd.finishReason)<0)throw new Error("Gemini yanıtı tamamlayamadı. Bitiş nedeni: "+cd.finishReason);
+    if(!t.trim()&&cd&&cd.finishReason==="MAX_TOKENS")throw new Error("Gemini düşünme/çıktı sınırına ulaştı; kullanılabilir metin üretmedi. Görsel analiz için daha hızlı bir model seç veya tekrar dene.");
+    if(!cd&&!pf)throw new Error("Gemini API 200 döndürdü ancak candidates alanı yok. Yanıt: "+JSON.stringify(j).slice(0,900));
   }
   else if(p.k==="groq"||p.k==="lmstudio"||p.k==="openrouter"){
     var ch=j&&j.choices&&j.choices[0],ct=ch&&ch.message&&ch.message.content;
@@ -941,11 +976,17 @@ $("clr").onclick=function(){
 };
 $("t2").textContent="Geçmiş ("+hist.length+")";
 
+function updateVisionModelNote(){
+  var p=PROV[cfg.p],main=($("mdl").value||p.m).trim()||p.m,override=($("vmdl").value||"").trim();
+  var chosen=override||main,el=$("visionModelNote");
+  if(el)el.textContent="Görsel analizinde kullanılacak model: "+chosen+(override?" (özel görsel model alanı ana modelin önüne geçer).":" (ana model). ");
+}
 function showProv(){
   var p=PROV[cfg.p];
   $("key").value=cfg.keys[p.k]||"";
   $("mdl").value=cfg.models[p.k]||p.m;
   $("vmdl").value=cfg.vmodels[p.k]||"";
+  updateVisionModelNote();
   $("help").textContent=p.h;
   var loc=p.k==="lmstudio";
   $("url").value=(cfg.urls&&cfg.urls[p.k])||"http://localhost:1234/v1";
@@ -954,6 +995,7 @@ function showProv(){
 chips("provs",PROV,"p_dummy",function(x){return x.n},function(i){cfg.p=i;showProv();jset(CK,cfg)});
 (function(){[].forEach.call($("provs").children,function(c,j){c.className="chip"+(j===cfg.p?" on":"")})})();
 showProv();
+["mdl","vmdl"].forEach(function(id){$(id).addEventListener("input",updateVisionModelNote)});
 st.th=Math.max(0,Object.keys(THEMES).indexOf(cfg.theme||"Gece"));
 st.ap=["oto","acik","koyu"].indexOf(cfg.appear||"koyu");if(st.ap<0)st.ap=2;
 chips("themes",Object.keys(THEMES),"th",function(x){return x},function(i){cfg.theme=Object.keys(THEMES)[i];jset(CK,cfg);applyTheme()});
@@ -973,8 +1015,10 @@ function pick(cb,btn){
     var f=i.files&&i.files[0];if(!f)return;
     if(needKey()){msg.textContent=NOKEY;return}
     var original=btn.textContent;btn.textContent="Analiz ediliyor…";btn.disabled=true;
+    var p=PROV[cfg.p],visionModel=(cfg.vmodels&&cfg.vmodels[p.k])||cfg.models[p.k]||p.m;
     var desc="Describe this image for a video prompt in 2-4 plain English sentences: subjects (age range, hair, clothing, expression), setting, composition and framing, lighting, color palette, visual style. Output only the description.";
-    try{var imgObj=await readImageAsJpeg(f);var t=await llm(desc,imgObj,true);cb(t.trim());saveDraft();msg.textContent=""}
+    msg.className="msg";msg.textContent="Görsel analiz ediliyor · "+visionModel+". Model yanıtı bekleniyor…";
+    try{var imgObj=await readImageAsJpeg(f);var t=await llm(desc,imgObj,true);cb(t.trim());saveDraft();msg.className="msg ok";msg.textContent="Görsel analizi tamamlandı · "+visionModel}
     catch(e){showErr(msg,"Görsel analizi hatası: ",e)}
     finally{btn.textContent=original;btn.disabled=false}
   };
