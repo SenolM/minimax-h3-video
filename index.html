@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Prompt Üretici V2.1</title>
+<title>Prompt Üretici V2.3</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VideoPrompt">
@@ -87,11 +87,112 @@ body::after{display:none}
 #styles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:240px}
 #cams{max-height:300px}
 }
+
+/* V2.2 visual refresh + V2.3 selection help for styles and camera moves. */
+:root{--glow:color-mix(in srgb,var(--ac) 26%,transparent);--surface2:color-mix(in srgb,var(--card) 84%,var(--ac) 5%)}
+body{
+  background:
+    radial-gradient(900px 520px at 92% -8%,color-mix(in srgb,var(--ac3) 19%,transparent),transparent 65%),
+    radial-gradient(780px 520px at -8% 22%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 62%),
+    radial-gradient(650px 420px at 70% 88%,color-mix(in srgb,var(--ok) 7%,transparent),transparent 68%),
+    var(--bg);
+}
+main{max-width:780px;padding:20px 18px 34px}
+h1{font-size:clamp(23px,3vw,29px);letter-spacing:-.035em;margin:8px 0 14px}
+h1::before{width:11px;height:11px;background:linear-gradient(135deg,var(--ac3),var(--ac));box-shadow:0 0 18px var(--glow)}
+h1 small{display:inline-block;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;background:var(--surface2);font-size:11px;letter-spacing:.02em;vertical-align:middle}
+.tabs{gap:9px;padding:10px 0 12px;background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--bd) 75%,transparent)}
+.tab{min-height:44px;border-radius:13px;background:linear-gradient(145deg,var(--surface2),var(--card));font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.tab.on{background:linear-gradient(125deg,var(--ac),color-mix(in srgb,var(--ac) 60%,var(--ac3)));color:#fff;border-color:transparent;box-shadow:0 7px 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
+.lb{position:relative;margin:21px 0 9px;padding:7px 10px 7px 12px;border-left:3px solid var(--ac);border-radius:0 9px 9px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 11%,transparent),transparent 82%);color:var(--tx);font-size:12px;font-weight:750;letter-spacing:.045em}
+label,.lb{line-height:1.35}
+label{color:color-mix(in srgb,var(--tx) 82%,var(--mu));font-weight:650;margin:16px 0 7px}
+textarea,input[type=text],input[type=password]{border-color:color-mix(in srgb,var(--bd) 82%,var(--ac) 18%);background:linear-gradient(145deg,var(--surface2),var(--card));box-shadow:inset 0 1px 2px rgba(0,0,0,.10);transition:border-color .18s,box-shadow .18s,background .18s}
+textarea:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow),inset 0 1px 2px rgba(0,0,0,.08);outline:0}
+textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,transparent)}
+.row{gap:8px}
+.chip{border-color:color-mix(in srgb,var(--bd) 72%,var(--ac) 28%);background:linear-gradient(145deg,var(--surface2),var(--card));box-shadow:inset 0 1px 0 rgba(255,255,255,.035);font-weight:560}
+.chip.on{background:linear-gradient(130deg,var(--ac),color-mix(in srgb,var(--ac) 58%,var(--ac3)));color:#fff;border-color:transparent;box-shadow:0 5px 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.18)}
+.chip.exp{border-color:color-mix(in srgb,var(--wn) 72%,var(--bd));color:var(--wn)}
+.chip.exp.on{background:linear-gradient(130deg,var(--wn),#f97316);color:#241605}
+.chip.k{border-color:color-mix(in srgb,var(--ac3) 68%,var(--bd));color:var(--ac3)}
+.chip.k.on{background:linear-gradient(130deg,var(--ac3),#8b5cf6);color:#fff}
+#provs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#provs .provider-chip{position:relative;min-height:44px;padding:10px 12px 10px 18px;text-align:left;border-radius:12px;overflow:hidden}
+#provs .provider-chip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--provider-accent);box-shadow:0 0 12px color-mix(in srgb,var(--provider-accent) 60%,transparent)}
+#provs .provider-chip.on{background:linear-gradient(120deg,color-mix(in srgb,var(--provider-accent) 24%,var(--card)),var(--card));border-color:var(--provider-accent);color:var(--tx);box-shadow:0 0 0 1px color-mix(in srgb,var(--provider-accent) 22%,transparent),0 7px 18px color-mix(in srgb,var(--provider-accent) 12%,transparent)}
+#themes{gap:9px}
+#themes .theme-chip{position:relative;padding:9px 13px 9px 31px;border-radius:999px}
+#themes .theme-chip::before{content:"";position:absolute;left:11px;top:50%;width:11px;height:11px;transform:translateY(-50%);border-radius:50%;background:var(--theme-swatch);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-swatch) 18%,transparent),0 0 12px color-mix(in srgb,var(--theme-swatch) 35%,transparent)}
+#themes .theme-chip.on{border-color:var(--theme-swatch);background:linear-gradient(120deg,color-mix(in srgb,var(--theme-swatch) 19%,var(--card)),var(--card));color:var(--tx);box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-swatch) 20%,transparent)}
+#styles{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;max-height:320px;padding:4px}
+#styles .chip{min-height:52px;border-radius:13px;background:linear-gradient(145deg,var(--surface2),var(--card));font-weight:620}
+#styles .chip.on{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 48%,var(--ac3)));box-shadow:0 6px 18px var(--glow)}
+#cams{gap:8px;max-height:410px;padding:5px}
+#cams .camg{padding:8px 11px;border:0;border-left:3px solid var(--ac3);background:linear-gradient(90deg,color-mix(in srgb,var(--ac3) 10%,var(--card)),var(--surface2));color:var(--tx);font-weight:750;letter-spacing:.045em}
+#cams .camg:nth-of-type(4n+2){border-left-color:var(--ac)}
+#cams .camg:nth-of-type(4n+3){border-left-color:var(--ok)}
+#cams .camg:nth-of-type(4n){border-left-color:var(--wn)}
+#cams .chip{min-height:46px;border-radius:12px;background:linear-gradient(145deg,var(--surface2),var(--card))}
+#camq{margin-top:7px}
+#qrefs{border-color:color-mix(in srgb,var(--ac3) 28%,var(--bd));background:linear-gradient(145deg,color-mix(in srgb,var(--ac3) 5%,var(--card)),var(--surface2));box-shadow:0 8px 24px rgba(0,0,0,.09)}
+#rfw,#iw,#qw{margin-top:16px;padding:10px 13px 14px;border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 5%,var(--card)),var(--surface2));box-shadow:0 8px 22px rgba(0,0,0,.07)}
+#rfw .lb:first-child,#iw .lb:first-child,#qw .lb:first-child{margin-top:8px}
+.card{border-radius:17px;border-color:color-mix(in srgb,var(--bd) 75%,var(--ac) 25%);background:linear-gradient(145deg,var(--surface2),var(--card) 72%);box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)}
+.card b{color:var(--ac);letter-spacing:.035em}
+.card pre{font-size:13.5px;line-height:1.58}
+.btn{border-color:color-mix(in srgb,var(--bd) 70%,var(--ac) 30%);background:color-mix(in srgb,var(--card) 85%,var(--ac) 5%);font-weight:600}
+.btn.ac{background:linear-gradient(125deg,var(--ac),color-mix(in srgb,var(--ac) 55%,var(--ac3)));color:#fff;border-color:transparent;box-shadow:0 5px 16px var(--glow)}
+.go{min-height:52px;border-radius:15px;background:linear-gradient(120deg,var(--mode),color-mix(in srgb,var(--mode) 56%,var(--ac3)),var(--ac3));color:#fff;letter-spacing:.01em;box-shadow:0 9px 26px color-mix(in srgb,var(--mode) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.19)}
+.go:disabled{filter:saturate(.6)}
+.msg{padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--card) 80%,transparent)}
+.msg.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.msg.err{color:var(--dgr);background:color-mix(in srgb,var(--dgr) 9%,var(--card))}
+.thumb{border-color:color-mix(in srgb,var(--ac) 40%,var(--bd));box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#v2,#v3{padding-bottom:24px}
+@media(min-width:760px){
+  main{padding-left:24px;padding-right:24px}
+  #modes,#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #modes .chip,#kinds .chip{min-height:44px}
+  #counts,#durs,#shots,#qar,#qdur,#qfr,#qrf,#refmodes{gap:10px}
+  #styles{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+}
+
+/* Seçilen stil ve kamera hareketi için açıklama alanları */
+.help-panel{margin:9px 2px 12px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--ac) 34%,var(--bd));border-left:4px solid var(--ac3);border-radius:13px;background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 9%,var(--card)),color-mix(in srgb,var(--ac3) 6%,var(--surface2)));box-shadow:0 7px 20px rgba(0,0,0,.10);}
+.help-panel .help-head{display:flex;align-items:center;gap:7px;margin:0 0 4px;color:var(--tx);font-size:13px;font-weight:750;letter-spacing:.01em;}
+.help-panel .help-head::before{content:"ⓘ";display:inline-grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--ac) 24%,var(--card));color:var(--ac);font-size:13px;}
+.help-panel .help-text{font-size:13px;line-height:1.5;color:var(--tx);}
+.help-panel .help-extra{margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--bd) 75%,transparent);font-size:12px;line-height:1.45;color:var(--mu);}
+#styleInfo{border-left-color:var(--ac3)}
+#camnote{border-left-color:var(--ok);background:linear-gradient(120deg,color-mix(in srgb,var(--ok) 7%,var(--card)),color-mix(in srgb,var(--ac) 6%,var(--surface2)));}
+#camnote .help-head::before{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+#camnote .cam-warning{display:block;margin-top:6px;color:var(--wn);font-size:12px;line-height:1.4;}
+@media(max-width:520px){
+ .help-panel{margin:8px 1px 11px;padding:10px 11px;border-radius:12px;}
+ .help-panel .help-text{font-size:12.5px;}
+ .help-panel .help-extra{font-size:11.5px;}
+ #styles{max-height:260px;}
+ #cams{max-height:290px;}
+}
+
+@media(max-width:520px){
+  main{padding:14px 12px 28px}
+  h1{font-size:22px}
+  h1 small{display:table;margin:7px 0 0 20px}
+  #provs{grid-template-columns:1fr 1fr;gap:7px}
+  #provs .provider-chip{font-size:13px;padding-left:15px}
+  #styles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #styles .chip{font-size:11.5px;min-height:48px}
+  #cams{max-height:330px}
+  .card{padding:12px}
+}
+
 </style>
 </head>
 <body>
 <main>
-<h1>Prompt Üretici <small>V2.1 · görsel · video · kuyruk</small></h1>
+<h1>Prompt Üretici <small>V2.3 · görsel · video · kuyruk</small></h1>
 <div class="tabs"><button class="tab on" id="t1">Üret</button><button class="tab" id="t2">Geçmiş (0)</button><button class="tab" id="t3">Ayarlar</button></div>
 
 <section id="v1">
@@ -143,11 +244,11 @@ body::after{display:none}
 <div class="lb">Hedef model</div><div class="row" id="models"></div>
 <div class="lb">En-boy oranı</div><div class="row" id="ars"></div>
 </div>
-<div class="lb">Stil</div><div class="row" id="styles"></div>
+<div class="lb">Stil</div><div class="row" id="styles"></div><div class="help-panel" id="styleInfo" role="status" aria-live="polite"></div>
 <div class="lb" id="caml">Kamera eğilimi</div>
     <input type="text" id="camq" placeholder="Kamera hareketi ara (örn. arc, dolly, drone)">
+<div class="help-panel" id="camnote" role="status" aria-live="polite"></div>
     <div class="row" id="cams"></div>
-<div class="msg" id="camnote" style="margin-top:6px"></div>
 <div class="lb" id="dlgl">Diyalog</div><div class="row" id="dlg"></div>
 <div class="lb" id="musl">Müzik</div><div class="row" id="mus"></div>
 <div class="lb">Varyasyon sayısı</div><div class="row" id="counts"></div>
@@ -207,7 +308,6 @@ $("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").on
 
 var PROV=[
  {n:"Gemini (ücretsiz)",k:"gemini",m:"gemini-flash-latest",h:"Ücretsiz anahtar: aistudio.google.com/apikey adresine Google hesabınla gir, “Create API key”e dokun."},
- {n:"Groq (ücretsiz)",k:"groq",m:"llama-3.3-70b-versatile",h:"Ücretsiz anahtar: console.groq.com/keys adresinden al. 📷 görsel analizi için vision destekli bir model yaz (örn. meta-llama/llama-4-scout-17b-16e-instruct)."},
  {n:"LM Studio (yerel)",k:"lmstudio",m:"local-model",h:"LM Studio’da Developer sekmesinden sunucuyu başlat, CORS’u aç. Model adını sunucu ekranındaki model kimliğinden kopyala. Anahtar gerekmez."},
  {n:"Claude API (ücretli)",k:"anthropic",m:"claude-sonnet-5-5",h:"Anahtar: console.anthropic.com. Kullanım ücretlidir."},
  {n:"OpenRouter",k:"openrouter",m:"openrouter/free",h:"Anahtar: openrouter.ai/keys. Varsayılan openrouter/free (Free Models Router) ücretsiz modeller arasından kendisi seçer. Belirli bir model istersen openrouter.ai/models sayfasındaki kimliği aynen yaz (ücretsiz sürümler :free ile biter)."}
@@ -218,6 +318,14 @@ function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}cat
 function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
 var cfg=jget(CK,{p:0,keys:{},models:{}});if(!isObj(cfg))cfg={p:0,keys:{},models:{}};
 cfg.keys=isObj(cfg.keys)?cfg.keys:{};cfg.models=isObj(cfg.models)?cfg.models:{};cfg.vmodels=isObj(cfg.vmodels)?cfg.vmodels:{};cfg.urls=isObj(cfg.urls)?cfg.urls:{};
+/* V2.1 provider sırası: Gemini, Groq, LM Studio, Claude, OpenRouter.
+   Groq kaldırıldığı için seçili sağlayıcıyı bir kez yeni sıraya taşı; anahtar/model kayıtlarına dokunma. */
+if(cfg.providerSchema!==2){
+  var oldP=Number.isInteger(cfg.p)?cfg.p:0,providerMap=[0,0,1,2,3];
+  cfg.p=providerMap[oldP]===undefined?0:providerMap[oldP];
+  cfg.providerSchema=2;
+  jset(CK,cfg);
+}
 if(!Number.isInteger(cfg.p)||cfg.p<0||cfg.p>=PROV.length)cfg.p=0;
 if(typeof cfg.theme!=="string")cfg.theme="Gece";if(typeof cfg.appear!=="string")cfg.appear="koyu";
 var hist=jget(HK,[]);if(!Array.isArray(hist))hist=[];
@@ -238,7 +346,8 @@ var THEMES={
  "Neon":{l:["#f2f5f9","#fff","#101820","#5c6b7a","#0891b2","#dbe3ea","#fff","#b8641a","#2f8f5b","#d64545","#ff4fa3"],d:["#0b0e14","#12161f","#e6f1ff","#7d8aa0","#22d3ee","#1f2733","#06121a","#f0a85c","#4cc38a","#ff6369","#ff4fa3"]},
  "Altın":{l:["#faf3e8","#fff","#2a1f14","#7a6a55","#d97706","#eadfc8","#fff","#b8641a","#2f8f5b","#d64545","#e0457b"],d:["#171208","#221a10","#f5ecd8","#a8977f","#f0a85c","#3a2f1f","#1a1206","#f5a524","#6fd49b","#ff6369","#ff8a3d"]},
  "Orman":{l:["#f2f7f3","#fff","#14201a","#5c7268","#2f8f5b","#dce8df","#fff","#b8641a","#2f8f5b","#d64545","#0891b2"],d:["#0f1712","#16211a","#e8f2ec","#8aa093","#4cc38a","#24352b","#07120c","#f0a85c","#6fd49b","#ff6369","#22d3ee"]},
- "Mor":{l:["#f5f3fa","#fff","#1d1626","#6f6480","#7c3aed","#e4def0","#fff","#b8641a","#2f8f5b","#d64545","#e0457b"],d:["#120f17","#1c1723","#efe8f5","#9a8fa8","#a78bfa","#2f2635","#120a1c","#f0a85c","#6fd49b","#ff6369","#ff4fa3"]}
+ "Mor":{l:["#f5f3fa","#fff","#1d1626","#6f6480","#7c3aed","#e4def0","#fff","#b8641a","#2f8f5b","#d64545","#e0457b"],d:["#120f17","#1c1723","#efe8f5","#9a8fa8","#a78bfa","#2f2635","#120a1c","#f0a85c","#6fd49b","#ff6369","#ff4fa3"]},
+ "Aurora":{l:["#f1f7fb","#ffffff","#14283a","#60798d","#0b9db4","#d9e8ef","#ffffff","#b96b16","#288b62","#c74857","#8759d5"],d:["#08111f","#111d30","#edf7ff","#91a7bd","#48c8d8","#26364d","#07131b","#ffc857","#45d6a3","#ff6b83","#c084fc"]}
 };
 function applyTheme(){
   var name=cfg.theme||"Gece",t=THEMES[name]||THEMES["Gece"];
@@ -297,6 +406,22 @@ var CAMS=[
 ["⚠ Paralaks","Truck Left combined with Pan Right so the subject stays centered while the background slides","e","parallax",["truck","pan","slides"]],
 ["⚠ Whip pan + itme","Pan at large amplitude and fast speed (whip pan), landing into a slow Push In","e","whippush",["pan","whip","push in"]]
 ];
+
+var STYLE_HELP={"Yok": "Ek bir görsel stil uygulanmaz. Model, sahneyi seçtiğin diğer ayarlara ve yazdığın fikre göre yorumlar.", "Sinematik": "Film karesi hissi verir: bilinçli kadraj, alan derinliği, anamorfik lens etkisi, teal–turuncu renk düzenlemesi ve hafif film grenini bir araya getirir. Tek başına kamera hareketi seçmez.", "Dokümanter": "Belgesel çekimi gibi doğal ve müdahalesiz görünür. Mevcut ışık, elde kamera hissi ve poz verilmemiş anlar öne çıkar; sahne daha gerçek ve samimi durur.", "Altın saat": "Alçak ve sıcak güneş ışığı, uzun gölgeler ve yumuşak kenar parlamaları kullanır.", "Neon noir": "Karanlık, yağmurlu ve sisli şehir atmosferidir. Islak yüzeylerde camgöbeği ve fuşya neon yansımaları, derin gölgeler ve gizemli bir bilimkurgu/gerilim havası kullanır.", "Analog / VHS": "Eski analog film ve VHS kaset görünümüdür. Solmuş renkler, görüntü grenleri, ışık sızıntıları ve hafif bant izleriyle nostaljik, kusursuz olmayan bir görüntü verir.", "Moda editoryal": "Profesyonel moda dergisi çekimi hissi verir. Kontrollü stüdyo ışığı, net kumaş ve yüzey detayları, iddialı poz ve parlak, rafine bir sunum kullanır.", "Ürün reklamı": "Ürünü premium reklam filmi gibi öne çıkarır. Koyu/parlak yüzeyler, kenar ışıkları, kontrollü yansımalar ve ağır, zarif bir sunum tercih eder.", "Film noir": "Siyah-beyaz, sert ışık-gölge, panjur gölgeleri ve dumanlı 1940’lar suç filmi atmosferi oluşturur.", "Wes Anderson": "Simetrik ve merkezlenmiş kadrajlar, düz/özenle düzenlenmiş dekorlar ve pastel pembe, mint, hardal tonları kullanır. Sonuç masalsı, retro ve hafif teatral görünür.", "Gotik fantastik": "Karanlık fantastik bir dünya hissi verir. Sis, loş ışık, dramatik gölgeler, süslü mimari ve koyu kırmızı vurgularla gizemli bir atmosfer kurar.", "80’ler synthwave": "1980’ler retro-fütürist estetiğidir. Neon pembe ve camgöbeği, krom yüzeyler, geometrik ufuk çizgileri ve VHS dokusu kullanır.", "2D anime": "İki boyutlu anime çizim estetiğidir. Belirgin çizgiler, stilize yüz ifadeleri, çizilmiş arka planlar ve fotoğraf gerçekçiliği yerine illüstratif gölgelendirme kullanır.", "Ghibli": "El çizimi hissi veren, sıcak ve doğayla iç içe anime atmosferidir. Yumuşak ışık, yemyeşil çevre, sıcak renkler ve nostaljik/masalsı bir duygu öne çıkar.", "Shinkai": "Makoto Shinkai filmlerini çağrıştıran parlak ve duygusal anime estetiğidir. Ayrıntılı gökyüzü, dramatik bulutlar, ışık huzmeleri, lens parlaması ve doygun mavi-turuncu tonlar kullanır.", "3D CG": "Üç boyutlu animasyon filmi görünümüdür. Yuvarlatılmış biçimler, yumuşak global aydınlatma, canlı renkler ve belirgin karakter ifadeleri öne çıkar.", "Claymation": "Kil ve stop-motion animasyon hissidir. El yapımı minyatür setler, dokunulabilir kil yüzeyleri, hafif parmak izleri ve kare kare hareket duygusu verir.", "Suluboya": "Şeffaf boya katmanları, yumuşak renk geçişleri, birbirine akan pigmentler ve kâğıt dokusu kullanır. Hafif, organik ve resimsel görünür.", "Yağlıboya": "Belirgin fırça izleri, yoğun pigmentler, tuval dokusu ve ressamsı ışık-gölge kullanır. Görüntü fotoğraf değil, katmanlı bir tablo gibi görünür.", "Comic / pop art": "Kalın siyah çizgiler, tram noktaları ve canlı düz renklerle grafik çizgi roman görünümü oluşturur.", "Pixel art": "Görüntüyü belirgin kare piksellerle kurar. Sınırlı renk paleti ve 16-bit oyun estetiği kullanır; fotoğrafik yumuşaklık yerine piksel kümeleri belirgindir.", "Barbiecore": "Canlı pembe, fuşya ve parlak plastik yüzeylerle eğlenceli, oyuncak benzeri bir retro görünüm oluşturur.", "80’ler neon": "Neon pembe/camgöbeği, krom, geometrik ızgara ufku ve VHS dokusuyla retro-fütürist görünüm verir.", "Analog film": "35 mm film hissi, doğal gren, hafif ışık sızıntısı ve yumuşak vignette ile analog fotoğraf karakteri oluşturur.", "Minimal stüdyo": "Düz, kesintisiz pastel fon; yumuşak ve dağılmış stüdyo ışığı; sade, temiz ürün veya portre kompozisyonu kullanır.", "Vogue editoryal": "Lüks moda dergisi çekimi gibi görünür: kontrollü sert ışık, rafine parlaklık, güçlü poz ve dergi kapağını andıran düzen.", "Polaroid": "Eski anlık fotoğraf görünümüdür. Direkt flaş, hafif yumuşak netlik, solgun sıcak renkler ve 1970’ler gündelik fotoğraf havası verir.", "Noir neon": "Yağmur ve sis içindeki neon şehir estetiğidir. Koyu gölgeler ve camgöbeği/fuşya yansımalarıyla bilimkurgu-noir atmosferi oluşturur.", "Dokümanter sokak": "Poz verilmemiş sokak fotoğrafı hissi verir. Doğal ışık, spontane an, hafif hareket ve gerçekçi gren tercih eder.", "90’lar nostalji": "1990’ların kompakt/tek kullanımlık fotoğraf makinesi görünümüdür. Sert flaş, biraz taşmış renkler ve hafif kusurlu netlik kullanır.", "Y2K": "2000’lerin başı pop estetiğidir. Metalik gümüş, bebek pembesi, krom, cam ve holografik parıltılar öne çıkar.", "Cottagecore": "Kırsal ve romantik bir atmosferdir. Kır çiçekleri, keten ve dantel dokuları, doğal pencere/çayır ışığı ve yumuşak renkler kullanır.", "Dark academia": "Eski kütüphane ve akademik nostalji estetiğidir. Mum ışığı, yaşlı kitaplar, koyu ahşap, tüvit ve bordo/orman yeşili tonları öne çıkar.", "Boho / Ibiza": "Bohem sahil ve gün batımı havasıdır. Toprak, terakota ve kum tonları; doğal kumaşlar, rattan ve sıcak gün batımı ışığı kullanır.", "Yağlıboya portre": "Klasik yağlıboya portre görünümüdür. Görünür fırça darbeleri, Rembrandt tarzı yönlü ışık, yoğun pigment ve tuval dokusu kullanır.", "Anime / Ghibli": "El boyaması arka planlar, sıcak ışık, doğa ve nostaljik masalsı atmosferle yumuşak anime estetiği oluşturur.", "Makoto Shinkai": "Parlak ve ayrıntılı gökyüzü, dramatik bulutlar, ışık huzmeleri ve doygun mavi-turuncu renklerle duygusal anime sinematografisi oluşturur.", "3D Pixar": "Yuvarlak ve sevimli karakter biçimleri, yumuşak 3D ışıklandırma ve canlı renklerle aile animasyonu filmi hissi verir.", "Mavi saat": "Gün batımından hemen sonraki mavi alacakaranlığı kullanır. Soğuk mavi gökyüzü ile sıcak yapay ışıklar arasında hoş bir karşıtlık kurar.", "Pastel rüya": "Pembe, lavanta ve gök mavisi gibi yumuşak tonlar, hafif parlama ve puslu ışıkla rüya benzeri bir atmosfer verir.", "Lüks ürün": "Koyu parlak yüzey, kontrollü yansıma, keskin kenar ışığı ve sade kompozisyonla pahalı/premium ürün sunumu oluşturur."};
+var CAM_HELP={"auto": "Belirli bir kamera hareketi zorlanmaz. Model, sahneye en uygun kamera davranışını kendisi seçebilir.", "static": "Kamera tamamen sabit kalır; pan, zoom veya fiziksel hareket yapmaz. Hareket yalnızca konu ve çevrede olur. Diyalog, portre veya sakin anlar için uygundur.", "pan": "Kamera yerinde dururken yatay eksende sağa veya sola döner. Bir mekânı taramak ya da hareket eden bir konuyu kadraj içinde göstermek için kullanılır.", "tilt": "Kamera yerini değiştirmeden yukarı veya aşağı doğru bakış açısını çevirir. Bir karakteri baştan ayağa göstermek ya da yüksek bir yapıyı tanıtmak için uygundur.", "truck": "Kamera fiziksel olarak sağa veya sola kayar; yalnızca dönmez. Ön ve arka plan birbirine göre kaydığı için paralaks ve derinlik hissi oluşur.", "pedup": "Kamera açısını büyük ölçüde koruyarak fiziksel olarak yukarı yükselir. Konuyu daha yüksek bir seviyeden veya çevresiyle birlikte göstermeye yarar.", "peddn": "Kamera açısını büyük ölçüde koruyarak fiziksel olarak aşağı iner. Konuya yaklaşmadan daha alçak bir bakış seviyesine geçer.", "pushin": "Kamera fiziksel olarak konuya doğru ilerler. Konu giderek büyür ve perspektif değişir; duygusal yakınlaşma veya ayrıntıya vurgu için kullanılır.", "pullout": "Kamera fiziksel olarak konudan geriye doğru uzaklaşır. Kadraj genişler, çevre ve mekân görünür hale gelir. Kamera gerçekten geriye gittiği için perspektif ve ön/arka plan ilişkisi değişir.", "zoomin": "Kamera bulunduğu yerde kalır; lensin odak uzaklığı değişerek konu optik olarak büyütülür. Push In’den farklı olarak kameranın fiziksel konumu ve perspektif ilişkisi değişmez.", "zoomout": "Kamera yerinde sabit kalır; lens genişleyerek görüntüyü optik olarak uzaklaştırır. Pull Out’tan farklı olarak kamera geriye gitmez ve perspektif değişmez.", "arc": "Kamera konunun çevresinde kavis çizerek hareket eder. Konuyu farklı açılardan gösterir ve üç boyutlu/epik bir tanıtım hissi verir.", "track": "Kamera hareket eden konuyu takip eder; konu kadrajda yaklaşık aynı yerde tutulurken çevre akar. Yürüyüş, koşu veya araç takibi için uygundur.", "shakes": "Hafif ve küçük kamera sarsıntıları ekler. Elde çekim veya doğal hareket hissi verir; sakin sahnelerde fazla kullanılmamalıdır.", "shakel": "Belirgin ve güçlü sarsıntı oluşturur. Çarpışma, patlama veya yoğun aksiyon hissini güçlendirir; görüntüyü bilerek daha kaotik yapar.", "pov": "Kamera karakterin gözünden bakar. İzleyici sahneyi karakterin gördüğü açıdan deneyimler; birinci şahıs bakışıdır.", "rollcw": "Kamera optik ekseni etrafında saat yönünde döner; ufuk çizgisi eğilir. Dönüş, sersemlik veya stilize aksiyon etkisi yaratır.", "rollccw": "Kamera optik ekseni etrafında saat yönünün tersine döner; ufuk çizgisi ters yönde eğilir.", "drone": "Sanal drone çekimi gibi kamera havada süzülür; ileri ilerlerken yükselir ve konuyu yukarıdan/uzaktan açığa çıkarır. Geniş çevre ve ölçek göstermek için uygundur.", "aorbit": "Kamera yüksek bir hava konumundan aşağı bakarak konunun çevresinde geniş bir yay çizer. Drone orbit hissi verir; çevrenin geometrisini ve ölçeğini gösterir.", "crane": "Vinç kamerası gibi geniş bir yayla yükselir ve aynı anda yukarı doğru eğilir. Mekânı açığa çıkaran, gösterişli bir yükseliş/reveal hareketidir.", "lowarc": "Kamera yere yakın, alçak bir açıdan konunun çevresinde döner ve yukarı bakar. Karakteri güçlü, heybetli veya etkileyici göstermek için kullanılır.", "selfie": "Konu kamerayı kol mesafesinde tutuyormuş gibi önden geniş açıyla görünür. Kamera özneyle birlikte hafifçe hareket eder ve doğal elde çekim titremesi taşır.", "panexplore": "Yatay kamera taraması yavaş ve geniş bir hareketle çevreyi keşfeder. Bir odayı, manzarayı veya kalabalığı tanıtmak için kullanılır.", "whippan": "Kamera çok hızlı biçimde sağa veya sola döner; görüntü hareket bulanıklığıyla akar. Sahne/konu geçişini enerjik ve ani hissettirir.", "tiltrev": "Kamera aşağıdan yukarıya doğru eğilerek konuyu veya mekânı kademeli biçimde açığa çıkarır. Ayaklardan yüze ya da zeminden yüksek yapıya reveal için uygundur.", "pushbreath": "Konuya doğru çok küçük ve yavaş bir fiziksel yaklaşmadır. Neredeyse fark edilmeyen bu hareket sahneye hafif canlılık ve duygusal yakınlık katar.", "pushlock": "Kamera yavaşça konuya yaklaşır, hareketin sonunda sabitlenir. Yakınlaşmanın ardından güçlü ve kontrollü bir son kare sağlar.", "pullreveal": "Kamera yavaş ve belirgin biçimde geriye çekilir; başlangıçta görünmeyen çevre, mekân veya diğer ögeler ortaya çıkar. Büyük bir sahne açılımı için idealdir.", "crashzoom": "Lens çok hızlı biçimde yakınlaştırır. Ani dikkat çekme, şaşkınlık veya komedi/aksiyon vurgusu sağlar; fiziksel kamera yaklaşması değildir.", "handheld": "Elde tutulan kamera gibi küçük, düzensiz ve kontrollü sarsıntılar üretir. Gerilimli, ham ve anlık çekim hissi verir.", "povwalk": "Birinci şahıs bakışında kamera yürüyen kişinin göz hizasında ilerler. Adımlara bağlı hafif ritmik sarsıntı bulunur.", "rollswing": "Kamera önce bir yöne, sonra diğer yöne yavaşça döner. Sallanan ufuk çizgisiyle hafif baş dönmesi veya stilize hareket hissi verir.", "trackfast": "Kamera hareketli konuyu takip ederken yavaş başlayıp hızlanır. Takip planına ivme ve giderek artan enerji kazandırır.", "dollywood": "Dolly Zoom (Vertigo etkisi): Kamera fiziksel olarak geriye giderken lens yakınlaştırır; konu yaklaşık aynı boyda kalırken arka plan sıkışıyor veya esniyor gibi görünür. Deneysel ve dikkat çekici bir perspektif yanılsamasıdır.", "parallax": "Kamera yana kayarken aynı anda ters yöne pan yapar; konu merkezde kalırken arka plan kayar. Güçlü derinlik/paralaks hissi verir.", "whippush": "Hızlı whip pan hareketi, yavaş bir fiziksel yaklaşmaya bağlanır. Hızlı bir yön değişiminden sonra konuya odaklanır."};
+function renderStyleInfo(){
+  var el=$("styleInfo");if(!el)return;
+  var im=st.mo===3,list=im?STYIL:STY,idx=im?st.si:st.sy,sty=(list&&list[idx])||["Yok","","R"],name=sty[0];
+  el.textContent="";
+  var h=mk("div","help-head","Seçilen stil: "+name);el.appendChild(h);
+  var desc=STYLE_HELP[name];
+  if(!desc){
+    desc=sty[1]?"Bu özel stil, aşağıdaki görsel yönlendirmeyi prompt’a ekler: "+sty[1]:"Bu stil için ek açıklama bulunmuyor.";
+  }
+  el.appendChild(mk("div","help-text",desc));
+  if(name!=="Yok")el.appendChild(mk("div","help-extra",im?"Görsel üretiminde görüntünün renklerini, ışığını, dokusunu ve genel sanat yönünü etkiler.":"Video üretiminde sahnenin genel görünümünü, renklerini ve atmosferini etkiler; kamera hareketini ayrı olarak Kamera Eğilimi bölümünden seçebilirsin."));
+}
+
 var DLG=[["Yok",""],["English","English"],["Türkçe","Turkish"]];
 var MUS=["Müzik var","Müziksiz (N/A)"];
 var RULES={
@@ -361,14 +486,28 @@ function chips(id,items,key,label,after){
   var el=$(id);el.textContent="";
   items.forEach(function(it,i){
     var b=mk("button","chip"+(st[key]===i?" on":""),label(it));
-    b.onclick=function(){st[key]=i;[].forEach.call(el.children,function(c,j){c.className="chip"+(j===i?" on":"")});if(after)after(i);saveDraft()};
+    if(id==="themes"){
+      b.classList.add("theme-chip");
+      if(THEMES[it])b.style.setProperty("--theme-swatch",THEMES[it].d[4]);
+    }
+    if(id==="provs"){
+      var providerKey=PROV[i]&&PROV[i].k,providerColors={gemini:"#4285f4",lmstudio:"#35b779",anthropic:"#d8875d",openrouter:"#a78bfa"};
+      b.classList.add("provider-chip");
+      b.style.setProperty("--provider-accent",providerColors[providerKey]||"var(--ac)");
+    }
+    b.onclick=function(){st[key]=i;[].forEach.call(el.children,function(c,j){c.className="chip"+(j===i?" on":"");if(id==="themes")c.classList.add("theme-chip");if(id==="provs")c.classList.add("provider-chip")});if(after)after(i);saveDraft()};
     el.appendChild(b);
   });
 }
 function camHint(c){var g=c&&c[2];if(g==="e")return " (experimental combination; if ambiguous, prioritize one clear primary move)";if(g==="k")return " (not an official H3 camera type; written as a combination of official types, so verify the result)";return ""}
 function camNote(){
-  var el=$("camnote");if(!el)return;var c=CAMS[st.cm];
-  el.textContent=!c?"":c[2]==="e"?"⚠ Deneysel kombinasyon: H3 tek hareketi daha güvenilir uygular; çıktıyı kontrol et.":c[2]==="k"?"🎥 Türev hareket: resmî H3 tipi değil, resmî tiplerin birleşimi olarak yazıldı; çıktıyı kontrol et.":"";
+  var el=$("camnote");if(!el)return;var c=CAMS[st.cm];el.textContent="";if(!c)return;
+  el.appendChild(mk("div","help-head","Seçilen kamera: "+c[0]));
+  el.appendChild(mk("div","help-text",CAM_HELP[c[3]]||"Bu hareket, kamera konumunu veya bakış yönünü değiştirerek sahnenin nasıl gösterileceğini belirler."));
+  if(c[3]==="pullout")el.appendChild(mk("div","help-extra","Karıştırma: Pull Out = kamera geriye gider. Zoom Out = kamera sabit kalır, yalnızca lens uzaklaştırır."));
+  else if(c[3]==="zoomin"||c[3]==="zoomout")el.appendChild(mk("div","help-extra","Karıştırma: Zoom lensle yapılır; Push In / Pull Out ise kameranın fiziksel olarak hareket etmesidir."));
+  else if(c[2]==="e")el.appendChild(mk("span","cam-warning","⚠ Deneysel kombinasyon: Birden fazla hareket birleştirilir. Sonucu kontrol et; gerekirse daha sade bir hareket seç."));
+  else if(c[2]==="k")el.appendChild(mk("span","cam-warning","🎥 Türev hareket: Birkaç temel kamera hareketinin birleşimidir; model sonucu değişken yorumlayabilir."));
 }
 function buildCams(){
   var el=$("cams");el.textContent="";
@@ -563,8 +702,8 @@ function buildStyles(){
   var im=st.mo===3,list=(im?STYIL:STY)||[];
   if(!(st.sy>=0&&st.sy<STY.length))st.sy=0;
   if(!(st.si>=0&&st.si<list.length))st.si=0;
-  chips("styles",list,im?"si":"sy",function(x){return x[0]},function(){refreshStyleRules()});
-  refreshStyleRules();
+  chips("styles",list,im?"si":"sy",function(x){return x[0]},function(){refreshStyleRules();renderStyleInfo()});
+  refreshStyleRules();renderStyleInfo();
 }
 if(st.si==null)st.si=0;if(st.m==null)st.m=0;if(st.a==null)st.a=0;if(st.r==null)st.r=0;if(st.hf==null)st.hf=0;if(st.cf==null)st.cf=0;
 styleLists();
@@ -797,9 +936,6 @@ async function llm0(prompt,img,signal,vision){
   }else if(p.k==="openrouter"){
     url="https://openrouter.ai/api/v1/chat/completions";
     opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}]})};
-  }else if(p.k==="groq"){
-    url="https://api.groq.com/openai/v1/chat/completions";
-    opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}]})};
   }else{
     url="https://api.anthropic.com/v1/messages";
     opt={method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:model,max_tokens:6000,messages:[{role:"user",content:imgs.length?imgs.map(function(x){return{type:"image",source:{type:"base64",media_type:x.m,data:x.d}}}).concat([{type:"text",text:prompt}]):prompt}]})};
@@ -830,7 +966,7 @@ async function llm0(prompt,img,signal,vision){
     if(!t.trim()&&cd&&cd.finishReason==="MAX_TOKENS")throw new Error("Gemini düşünme/çıktı sınırına ulaştı; kullanılabilir metin üretmedi. Görsel analiz için daha hızlı bir model seç veya tekrar dene.");
     if(!cd&&!pf)throw new Error("Gemini API 200 döndürdü ancak candidates alanı yok. Yanıt: "+JSON.stringify(j).slice(0,900));
   }
-  else if(p.k==="groq"||p.k==="lmstudio"||p.k==="openrouter"){
+  else if(p.k==="lmstudio"||p.k==="openrouter"){
     var ch=j&&j.choices&&j.choices[0],ct=ch&&ch.message&&ch.message.content;
     if(typeof ct!=="string"){if(Array.isArray(ct))t=ct.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("");else t=String(ct==null?"":ct)}
     else t=ct;
